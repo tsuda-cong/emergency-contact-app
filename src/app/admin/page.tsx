@@ -172,6 +172,13 @@ export default async function AdminHouseholdsPage({
             </Link>
           )}
           <Link
+            href="/admin/blank-form"
+            target="_blank"
+            className="rounded-md bg-slate-100 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-200"
+          >
+            記入用紙（手書き用）
+          </Link>
+          <Link
             href="/admin/print"
             target="_blank"
             className="rounded-md bg-slate-100 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-200"
