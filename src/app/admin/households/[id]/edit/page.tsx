@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import { getStaff } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/server";
 import { katakanaToHiragana } from "@/lib/kana-romaji";
 import type {
@@ -20,16 +21,9 @@ export default async function EditHouseholdPage({
   const { id } = await params;
   const supabase = await createClient();
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user!.id)
-    .single();
+  const { isEditor } = await getStaff(supabase);
 
-  if (profile?.role !== "editor") {
+  if (!isEditor) {
     redirect(`/admin/households/${id}`);
   }
 

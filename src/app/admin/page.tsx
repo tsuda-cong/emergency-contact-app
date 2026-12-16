@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getStaff } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/server";
 import { formatPhones } from "@/lib/format";
 import { LOAD_FAILED_MESSAGE } from "@/lib/messages";
@@ -92,15 +93,7 @@ export default async function AdminHouseholdsPage({
 
   const supabase = await createClient();
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user!.id)
-    .single();
-  const isEditor = profile?.role === "editor";
+  const { isEditor } = await getStaff(supabase);
 
   const [{ data: settings }, { data: circuitInfo }, { count: trashCount }] = await Promise.all([
     supabase.from("settings").select("form_open").eq("id", 1).maybeSingle(),

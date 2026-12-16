@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getStaff } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, formatDateTime, formatPhones } from "@/lib/format";
 import type { CohabitantRow, EmergencyContactRow, HouseholdRow, Shelter } from "@/lib/types";
@@ -15,25 +16,18 @@ export default async function HouseholdDetailPage({
   const { id } = await params;
   const supabase = await createClient();
 
-  const [{ data: household }, { data: cohabitants }, { data: contacts }, { data: shelters }, { data: user }] =
+  const [{ data: household }, { data: cohabitants }, { data: contacts }, { data: shelters }, { isEditor }] =
     await Promise.all([
       supabase.from("households").select("*").eq("id", id).single(),
       supabase.from("cohabitants").select("*").eq("household_id", id).order("sort_order"),
       supabase.from("emergency_contacts").select("*").eq("household_id", id).order("sort_order"),
       supabase.from("shelters").select("id, name"),
-      supabase.auth.getUser(),
+      getStaff(supabase),
     ]);
 
   if (!household) {
     notFound();
   }
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user.user!.id)
-    .single();
-  const isEditor = profile?.role === "editor";
 
   const h = household as HouseholdRow;
   const shelterName = (shelters as Shelter[] | null)?.find((s) => s.id === h.shelter_id)?.name;

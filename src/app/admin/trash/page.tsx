@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { getStaff } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { LOAD_FAILED_MESSAGE } from "@/lib/messages";
@@ -18,16 +19,9 @@ type TrashRow = {
 export default async function AdminTrashPage() {
   const supabase = await createClient();
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user!.id)
-    .single();
+  const { isEditor } = await getStaff(supabase);
 
-  if (profile?.role !== "editor") {
+  if (!isEditor) {
     redirect("/admin");
   }
 
